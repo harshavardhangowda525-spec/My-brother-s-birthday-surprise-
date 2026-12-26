@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Treasure hunt cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+@page{size:A4;margin:12mm}*{box-sizing:border-box}
+body{margin:0 auto;max-width:186mm;font:12pt/1.45 "Hanken Grotesk",sans-serif;color:#10101a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#c{display:grid;grid-template-columns:1fr 1fr;gap:6mm;break-after:page}
+article{height:130mm;padding:9mm;background:#0b0a1c;color:#fff;border-radius:5mm;display:flex;flex-direction:column;position:relative;overflow:hidden}
+article svg{position:absolute;inset:0;width:100%;height:100%}
+article>*:not(svg){position:relative}
+article p{margin:0;font-size:13pt}article b{font:500 27pt/1.1 Unbounded,sans-serif;margin-top:2mm}
+article strong{font:800 92pt/1 Unbounded,sans-serif;margin-top:auto;color:#ffb48f}
+h1{font:500 22pt/1.15 Unbounded,sans-serif;margin:4mm 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3mm 3mm 3mm 0;border-bottom:.3mm solid #c9c9d6;vertical-align:top}li{margin:2mm 0}
+</style></head><body><div id="c"></div>
+<main><h1>Your sheet. Keep it hidden.</h1><table><thead><tr><th>Card</th><th>Where to hide it</th><th>Riddle that leads there</th></tr></thead><tbody id="t"></tbody></table>
+<h1>Setting it up</h1><ol><li>Set the real padlock to <b id="k"></b> and lock the gift box.</li><li>Hide the box in its place, then the four cards.</li><li>Open the site once on his device in host mode and press “Reset for him”.</li><li>Turn the volume up, open the normal link and hand it over.</li></ol></main>
+<script src="content.js"></script><script>
+{const H=CONTENT.hunt,el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+H.forEach((h,i)=>{const a=document.createElement('article');let d='';for(let r=0;r<150;r++){const q=r*2.4,l=4+r*.42*(1+.06*Math.sin(r*7));d+=`<circle cx="${72+Math.cos(q)*l}" cy="${88+Math.sin(q)*l}" r="${.25+(r*37%10)/16}" fill="${['#ff8a5c','#5fa8ff','#fff'][r%3]}" opacity="${.35+(r*13%10)/18}"/>`}
+a.innerHTML=`<svg viewBox="0 0 90 130" preserveAspectRatio="none">${d}</svg>`;a.append(el('p','You found it. Your secret word is'),el('b',h.word),el('strong',h.number),el('p','Keep this number for the lock.'));c.append(a);
+const r=document.createElement('tr');r.append(el('td',h.word+', '+h.number),el('td',h.hide),el('td',h.riddle));t.append(r)});k.textContent=H.map(h=>h.number).join(' ')}
+</script></body></html>

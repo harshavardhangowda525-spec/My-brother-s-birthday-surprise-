@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>First of January</title>
-<meta name="claude:search" content="An interactive 3D birthday film in seven chapters. The viewer flies from orbit into fireworks that write a birthday greeting, floating memories, sky lanterns that open into photos, a quiz, a torch-lit treasure hunt and a locked gift box that bursts open at sunrise. Cinematic, dark and full of particles. Also: birthday website, treasure hunt game, WebGL experience.">
+<meta name="claude:search" content="An interactive 3D birthday film in seven chapters. Sparks above the Earth form pictures, then fireworks write a birthday greeting, followed by floating photos, sky lanterns, a quiz, a torch-lit treasure hunt and a locked gift box that bursts open at sunrise with a letter. Cinematic, dark and full of particles. Also: birthday website, treasure hunt game, WebGL experience.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Hanken+Grotesk:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark}
@@ -21,7 +21,7 @@ button{cursor:pointer;border:0;background:none}
 #open p{min-height:26px;transition:opacity .5s}
 #open button{align-self:center;margin-top:8px;width:104px;height:104px;border-radius:50%;position:relative;font-weight:600;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .3s}
 #open button:active{transform:scale(.92)}#open button i{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#fff calc(var(--h,0)*360deg),rgba(255,255,255,.2) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-.pill{min-height:52px;padding:0 26px;border-radius:26px;font-weight:600;background:rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .25s,transform .25s}
+.pill{min-height:52px;padding:0 26px;border-radius:26px;font-weight:600;background:rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .25s,color .25s,transform .25s}
 .pill:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
 .solid{background:#fff;color:#07080f}.solid:hover{background:#ffe3d6}
 header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;gap:10px;padding:18px 20px;pointer-events:none}
@@ -39,19 +39,25 @@ header div{display:flex;gap:10px}
 .tag{position:fixed;z-index:2;left:0;top:0;width:84px;height:110px;visibility:hidden}
 #ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px}
 #ans button{width:100%;min-height:62px;text-align:left}
-#ans .yes{background:#fff;color:#07080f}#ans .no{opacity:.45}
+#as{min-height:26px}#ans .yes{background:#fff;color:#07080f}#ans .no{opacity:.45}
 form{display:flex;gap:10px;flex-wrap:wrap}
 input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);font-size:17px}
+#hint{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #nums{display:flex;gap:10px;font:500 26px Unbounded,system-ui}
 #nums i{font-style:normal;width:54px;height:60px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:.5s}
 #nums i.got{background:#fff;color:#07080f;box-shadow:0 0 40px rgba(255,190,150,.7)}
+#letter{max-width:560px;max-height:54vh;overflow:auto;padding:22px 24px;border-radius:22px;background:rgba(18,8,16,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:grid;gap:14px;font-size:18px;pointer-events:auto;text-shadow:none}
+#letter p{animation:rise 1.4s backwards}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#gift.read h2{text-shadow:0 2px 22px rgba(50,8,20,.95),0 0 60px rgba(50,8,20,.8);font-size:clamp(26px,3.4vw,42px)}#gift.read #gp{display:none}
+@media(prefers-reduced-motion:reduce){#letter p{animation:none}}
+#menu li button:disabled{opacity:.28;cursor:default;transform:none}
 #menu{position:fixed;z-index:4;inset:0;padding:86px max(5vw,22px) 30px;overflow:auto;background:linear-gradient(90deg,rgba(2,3,8,.82),rgba(2,3,8,.25));opacity:0;visibility:hidden;transition:.4s;display:flex;flex-direction:column;justify-content:safe center;gap:14px}
 #menu.on{opacity:1;visibility:visible}
 #menu ol{list-style:none;margin:0;padding:0}
 #menu li button{display:flex;align-items:baseline;gap:22px;padding:5px 0;text-align:left;font:300 clamp(25px,5.4vh,52px)/1.15 Unbounded,system-ui;letter-spacing:-.03em;opacity:.6;transition:opacity .3s,transform .4s}
 #menu li button:hover,#menu li button:focus-visible,#menu li button[aria-current=true]{opacity:1;transform:translateX(14px)}
 #menu li span{font:16px "Hanken Grotesk",system-ui;letter-spacing:0;white-space:nowrap}
-#menu form{max-width:440px;align-items:center}
+#host{display:grid;gap:12px;justify-items:start}#menu form{max-width:460px;width:100%;align-items:center}
 #menu small{font-size:15px;color:#d5d8e6;max-width:52ch}
 #load{position:fixed;z-index:9;inset:0;display:grid;place-content:center;gap:16px;padding:24px;background:#020308;transition:opacity 1.2s,visibility 1.2s;text-align:center}
 #load.off{pointer-events:none;opacity:0;visibility:hidden}
@@ -59,7 +65,7 @@ input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;bo
 [hidden]{display:none!important}
 @media(max-width:600px){#ans{grid-template-columns:minmax(0,1fr);gap:8px}#ans button{min-height:50px}#menu li button{flex-direction:column;gap:0;font-size:25px;padding:7px 0}.sc{gap:14px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="content.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -69,30 +75,27 @@ input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;bo
 <section class="sc"><p>Every firework on Earth just went off for you. Tap the sky to add your own.</p></section>
 <section class="sc"><h2 id="mt"></h2><p id="mp"></p></section>
 <section class="sc"><h2 id="vt" aria-live="polite">We lit one for every memory</h2><p id="vp">Tap a lantern to open the photo inside.</p></section>
-<section class="sc"><h2>What did we break and never tell Mum about?</h2><div id="ans"></div><p id="as" aria-live="polite">Think carefully. I kept the evidence.</p></section>
-<section class="sc"><p id="cl" aria-live="polite">Move your torch across the wall. Something is written there.</p><form id="hf"><input type="text" id="word" aria-label="Secret word on the card you found" placeholder="Secret word on the card" autocomplete="off"><button class="pill solid">Check</button></form><div id="nums" aria-label="Padlock numbers"></div></section>
-<section class="sc"><h2 id="gt">Four numbers. One lock.</h2><p id="gp" aria-live="polite">Tap the dials to turn them.</p></section>
+<section class="sc"><p id="qn"></p><h2 id="qt"></h2><div id="ans"></div><p id="as" aria-live="polite"></p><button class="pill solid" id="qgo" hidden></button></section>
+<section class="sc"><p id="cl" aria-live="polite">Move your torch across the wall. Something is written there.</p><form id="hf"><input type="text" id="word" aria-label="Secret word on the card you found" placeholder="Secret word on the card" autocomplete="off"><button class="pill solid">Check</button></form><button id="hint">I need a hint</button><div id="nums" aria-label="Padlock numbers"></div></section>
+<section class="sc" id="gift"><h2 id="gt">Four numbers. One lock.</h2><p id="gp" aria-live="polite">Tap the dials to turn them.</p><div id="letter" hidden></div></section>
 
 <button class="pill" id="next"></button>
-<nav id="menu" aria-label="Chapters"><ol id="ml"></ol><form id="nf"><input type="text" id="name" maxlength="12" aria-label="His name" placeholder="Type his name"><button class="pill">Write it in the sky</button></form><small>Preview mode: every chapter is unlocked, and the photos, captions and quiz are samples until yours go in.</small></nav>
+<nav id="menu" aria-label="Chapters"><ol id="ml"></ol><div id="host" hidden><form id="nf"><input type="text" id="name" maxlength="12" aria-label="Try another name" placeholder="Try another name"><button class="pill">See it in the sky</button></form><button class="pill" id="reset">Reset for him</button><small id="hs" aria-live="polite">Host mode. Everything is unlocked here. Reset clears any rehearsal on this device.</small></div></nav>
 <div id="load"><h2>Something is on its way to you</h2><p id="lp">Lighting the city</p></div>
 
 <script type="module">
-import * as T from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-
+import * as T from './vendor/three.min.js';
+const {EffectComposer,RenderPass,ShaderPass,UnrealBloomPass,OutputPass,RoomEnvironment,RoundedBoxGeometry}=T;
+const X=window.CONTENT, HOST=location.hash==='#host';
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('jan1-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('jan1-'+k,JSON.stringify(v))}catch{}}};
+let reached=HOST?6:mem.get('reached',0);
 const $=i=>document.getElementById(i), R=Math.random, V=(x,y,z)=>new T.Vector3(x,y,z), C=h=>new T.Color(h);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let NAME='BROTHER'; try{NAME=localStorage.getItem('jan1-name')||NAME}catch{}
+let NAME=(HOST&&mem.get('name','')||X.name).toUpperCase();
 
 /* ---------- renderer and film finish ---------- */
-const gl=new T.WebGLRenderer({canvas:$('gl'),powerPreference:'high-performance'});
+let gl;try{gl=new T.WebGLRenderer({canvas:$('gl'),powerPreference:'high-performance'})}catch(e){$('load').firstChild.textContent='This needs a newer browser';$('lp').textContent='Open this link in Chrome or Safari on a recent phone or laptop.';throw e}
+$('gl').addEventListener('webglcontextlost',()=>location.reload());
 let dpr=Math.min(devicePixelRatio,1.75); gl.setPixelRatio(dpr);
 gl.toneMapping=T.ACESFilmicToneMapping; gl.shadowMap.enabled=true; gl.shadowMap.type=T.PCFSoftShadowMap;
 const comp=new EffectComposer(gl), rp=new RenderPass(new T.Scene(),new T.PerspectiveCamera());
@@ -194,7 +197,7 @@ function earth(){const sc=new T.Scene(),c=cam(42),st=stars(sc),u={t:{value:0},su
  let held=false,h=0,out=0,k=1,cur0=0,wait=0,os,og;const btn=$('dive');
  function show(n){shape(n);k=0;wait=0;cur0=n;const l=$('ol');l.style.opacity=0;setTimeout(()=>{l.textContent=LINES[n];l.style.opacity=1},500)}
  const riser=v=>{if(!on)return;if(v&&!os){os=ac.createOscillator();og=ac.createGain();os.type='sawtooth';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;og.gain.value=0;os.connect(f).connect(og).connect(master);os.start()}if(os){os.frequency.setTargetAtTime(50+h*h*330,ac.currentTime,.05);og.gain.setTargetAtTime(v?.05+h*.12:0,ac.currentTime,.08);if(!v&&h<=0){os.stop();os=null}}};
- function launch(){if(out)return;out=.001;held=false;boom(1);riser(0);if(os){og.gain.setTargetAtTime(0,ac.currentTime,.05);os.stop(ac.currentTime+.4);os=null}setTimeout(()=>go(1),calm?0:380)}
+ function launch(){if(out)return;out=.001;held=false;boom(1);riser(0);if(os){og.gain.setTargetAtTime(0,ac.currentTime,.05);os.stop(ac.currentTime+.4);os=null}setTimeout(()=>go(HOST?1:Math.max(1,mem.get('at',1))),calm?0:380)}
  const down=()=>{if(out)return;sound(true);held=true;btn.lastChild.textContent='Keep holding'};const up0=()=>{if(!held)return;held=false;btn.lastChild.textContent='Hold'};
  btn.addEventListener('pointerdown',e=>{btn.setPointerCapture?.(e.pointerId);down()});for(const n of['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(n,up0);
  btn.oncontextmenu=e=>e.preventDefault();btn.onkeydown=e=>{if(/^( |Enter)$/.test(e.key)){e.preventDefault();if(!e.repeat)down()}};btn.onkeyup=up0;btn.onblur=up0;btn.onclick=e=>{if(e.detail===0){sound(true);h=1;launch()}};
@@ -242,8 +245,7 @@ function midnight(){const sc=new T.Scene(),c=cam(55),st=stars(sc,1200),sh=shells
   c.position.set(ptr.sx*1.6,3.1+ptr.sy*.7,22-Math.min(T0*.25,3));c.lookAt(ptr.sx*.8,asp<1?9.5:8.6,-10)}}}
 
 /* ---------- 3. Memory lane ---------- */
-const MEM=[['The year you arrived','And I stopped being the only one. Took me a while to forgive you.'],['First day of trouble','You did it. I got blamed.'],['The kite summer','We lost four kites and never told anyone about the roof.'],['Rain, no umbrella','You said it would not rain.'],['Suddenly as tall as me','I am still the older one. Remember that.'],['Today','Same two people. Better haircuts.']];
-function photo(i){const k=document.createElement('canvas');k.width=640;k.height=800;const x=k.getContext('2d'),P=[['#2b1a4a','#ff8c69','#ffd9b0'],['#0e3b66','#62b0d9','#f8e3c0'],['#f2734a','#ffc27a','#fff0cf'],['#17222f','#3d5a70','#9fb7c2'],['#41174f','#d0486b','#ffb48f'],['#101a45','#5b58b8','#ffb7a0']][i%6];
+function photo(i){i%=6;const k=document.createElement('canvas');k.width=640;k.height=800;const x=k.getContext('2d'),P=[['#2b1a4a','#ff8c69','#ffd9b0'],['#0e3b66','#62b0d9','#f8e3c0'],['#f2734a','#ffc27a','#fff0cf'],['#17222f','#3d5a70','#9fb7c2'],['#41174f','#d0486b','#ffb48f'],['#101a45','#5b58b8','#ffb7a0']][i%6];
  let g=x.createLinearGradient(0,0,0,620);P.forEach((c,j)=>g.addColorStop(j/2,c));x.fillStyle=g;x.fillRect(0,0,640,800);
  const sx=170+i*60,sy=430-i%3*50;g=x.createRadialGradient(sx,sy,10,sx,sy,330);g.addColorStop(0,'rgba(255,250,230,.95)');g.addColorStop(.13,'rgba(255,240,210,.8)');g.addColorStop(.2,'rgba(255,225,180,.3)');g.addColorStop(1,'rgba(255,220,180,0)');x.fillStyle=g;x.fillRect(0,0,640,800);
  for(let l=0;l<4;l++){x.fillStyle=`rgba(${20-l*4},${16-l*3},${38-l*7},${.16+l*.13})`;x.beginPath();x.moveTo(0,800);for(let q=0;q<=640;q+=8)x.lineTo(q,500+l*52+Math.sin(q*.008*(l+1)+i*2+l)*(34-l*7)+Math.sin(q*.031+l*3+i)*7);x.lineTo(640,800);x.fill()}
@@ -257,6 +259,7 @@ function photo(i){const k=document.createElement('canvas');k.width=640;k.height=
  return tex(k)}
 function tex(k){const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 const framed=(tx,ar,i,tu)=>new T.ShaderMaterial({uniforms:{t:tu,m:{value:tx},s:{value:i},a:{value:ar},f:{value:0}},side:T.DoubleSide,transparent:true,vertexShader:'uniform float t,s;varying vec2 v;varying float b;void main(){v=uv;vec3 p=position;float k=sin(p.x*.9+t*.9+s*2.)*.16+sin(p.y*.8-t*.7+s)*.13;p.z+=k;b=k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform sampler2D m;uniform float a,f,t;varying vec2 v;varying float b;void main(){vec2 q=(v-.5)*vec2(a,1.);vec2 e=vec2(a,1.)*.5;float bd=min(e.x-abs(q.x),e.y-abs(q.y));vec3 c=texture2D(m,(v-.5)*1.09+.5).rgb*1.15;c=mix(vec3(.82,.78,.74),c,smoothstep(.028,.031,bd));c*=.8+b*1.5;c+=pow(max(0.,1.-abs(v.x+v.y*.5-fract(t*.09)*4.+.8)*3.),3.)*.22;gl_FragColor=vec4(c*mix(.55,1.,f),1.);}'});
+const fromFile=p=>new Promise(ok=>{if(!p)return ok(null);const im=new Image(),q=setTimeout(()=>ok(null),12000);im.onerror=()=>ok(null);im.onload=()=>{clearTimeout(q);const k=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));k.width=im.width*s;k.height=im.height*s;k.getContext('2d').drawImage(im,0,0,k.width,k.height);ok(k)};im.src='photos/'+p});
 const readPhotos=(fs,n,cb)=>[...fs].slice(0,n).forEach((f,i)=>{const im=new Image();im.onload=()=>{const k=document.createElement('canvas'),s=Math.min(1,1400/Math.max(im.width,im.height));k.width=im.width*s;k.height=im.height*s;k.getContext('2d').drawImage(im,0,0,k.width,k.height);cb(k,i);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)});
 function memories(){const sc=new T.Scene(),c=cam(52),tu={value:0},ps=[],GAP=9;sc.background=C('#04030a');
  sc.add(new T.Mesh(new T.CylinderGeometry(16,16,140,48,1,true).rotateX(Math.PI/2).translate(0,0,-45),mat({t:tu},`uniform float t;void main(){vec3 p=vec3(vP.xy*.13,vP.z*.05+t*.05);float a=fbm(p+fbm(p*1.7+t*.04)*1.7);float b=fbm(p*2.3+5.);vec3 c=mix(vec3(.008,.006,.03),vec3(.5,.1,.2),smoothstep(.42,.85,a));c=mix(c,vec3(.95,.42,.2),smoothstep(.6,.95,a*b*2.2)*.7);c+=vec3(.03,.09,.26)*smoothstep(.4,.8,b);gl_FragColor=vec4(c*.8,1.);}`,{side:T.BackSide})));
@@ -264,16 +267,16 @@ function memories(){const sc=new T.Scene(),c=cam(52),tu={value:0},ps=[],GAP=9;sc
  sc.add(new T.Points(dg,new T.ShaderMaterial({uniforms:{t:tu},...ADD,vertexShader:'attribute float s;uniform float t;varying float a;void main(){vec3 p=position+vec3(sin(t*.3+s*40.),cos(t*.25+s*70.),0.)*.7;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=(14.+90.*s*s*s)/-m.z;a=smoothstep(.4,4.,-m.z)*(.1+.4*s);}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.72,.5)*smoothstep(.5,.2,d)*a,1.);}'})));
  const add=(tx,i,ar=.8)=>{const h=4.6,w=h*ar,m=new T.Mesh(new T.PlaneGeometry(w,h,24,24),framed(tx,ar,i,tu));
   sc.add(m);ps[i]=m;return m};
- for(let i=0;i<6;i++)add(photo(i),i);
+ X.memories.forEach((_,i)=>add(photo(i),i));const put=(k,i)=>{if(!k)return;if(ps[i])sc.remove(ps[i]);add(tex(k),i,Math.min(1.35,k.width/k.height));place()},ready=Promise.all(X.memories.map(async(m,i)=>put(await fromFile(m.photo),i)));
  let z=0,tz=0,cur=-1,idle=0;const place=()=>ps.forEach((m,i)=>{const s=i%2?1:-1;m.position.set(asp<1?s*.25:s*1.3+2.3,asp<1?1.25:.35,-i*GAP);m.rotation.set(0,asp<1?-s*.1:-s*.24,-s*.035)});
- return{sc,c,bl:[.5,.8,.72],place,enter(){z=-.9;tz=0;cur=-1;place()},drag(d){tz=Math.max(-.3,Math.min(ps.length-.8,tz+d));idle=0},
- load(fs){readPhotos(fs,20,(k,i)=>{if(ps[i])sc.remove(ps[i]);add(tex(k),i,Math.min(1.35,k.width/k.height));place()})},
- up(t,dt){tu.value=t;idle+=dt;if(!calm&&idle>5)tz=Math.min(ps.length-1,tz+dt*.16);z+=(tz-z)*Math.min(1,dt*3);const i=Math.max(0,Math.min(ps.length-1,Math.round(z)));if(i!=cur){cur=i;const m=MEM[i]||['Another one of us','Your caption goes here.'];$('mt').textContent=m[0];$('mp').textContent=m[1]}
+ return{sc,c,bl:[.5,.8,.72],place,ready,enter(){z=-.9;tz=0;cur=-1;place()},drag(d){tz=Math.max(-.3,Math.min(ps.length-.8,tz+d));idle=0},
+ load(fs){readPhotos(fs,20,put)},
+ up(t,dt){tu.value=t;idle+=dt;if(!calm&&idle>5)tz=Math.min(ps.length-1,tz+dt*.16);z+=(tz-z)*Math.min(1,dt*3);const i=Math.max(0,Math.min(ps.length-1,Math.round(z)));if(i!=cur){cur=i;const m=X.memories[i]||{title:'Another one of us',text:''};$('mt').textContent=m.title;$('mp').textContent=m.text}
   ps.forEach((m,j)=>{const u=m.material.uniforms.f;u.value+=((j==cur?1:0)-u.value)*.08});
   const a=ps[Math.max(0,Math.floor(z))]?.position.x||0,b=ps[Math.min(ps.length-1,Math.floor(z)+1)]?.position.x||0,f=z-Math.floor(z),sm=f*f*(3-2*f);c.position.set((a+(b-a)*sm)*.45+ptr.sx*.5,ptr.sy*.35,-z*GAP+(asp<1?10.2:6.9));c.rotation.set(0,Math.sin(z*Math.PI)*.12-ptr.sx*.04,Math.sin(z*Math.PI)*.05)}}}
 
 /* ---------- 4. Lanterns ---------- */
-const CAP=['The one where you would not smile','Your first big win','That trip we still talk about','Caught in the act','The whole gang','Us, always'];
+const CAP=X.lanterns.map(l=>l.caption),LN=CAP.length,LCOL=Math.max(3,Math.ceil(LN/2)),LROW=Math.max(3,Math.ceil(LN/2));
 function lanterns(){const sc=new T.Scene(),c=cam(50),st=stars(sc,1600),tu={value:0};
  sc.add(new T.Mesh(new T.SphereGeometry(180,48,32),mat({t:tu},`uniform float t;void main(){vec3 n=normalize(vP);float a=atan(n.x,-n.z);vec3 c=mix(vec3(.1,.03,.075),vec3(.006,.012,.045),smoothstep(-.02,.42,n.y));c+=vec3(.5,.17,.07)*exp(-max(n.y,0.)*13.)*.35;
  float cl=fbm(vec3(a*3.+t*.01,n.y*11.,2.));c+=smoothstep(.5,.8,cl)*vec3(.16,.05,.06)*exp(-abs(n.y-.12)*8.);
@@ -287,14 +290,14 @@ function lanterns(){const sc=new T.Scene(),c=cam(50),st=stars(sc,1600),tu={value
  function give(k,i){const m=H[i],ar=Math.max(.6,Math.min(1.5,k.width/k.height)),tx=tex(k);m.clear();const q=k.width/k.height/.95;
   const o=new T.Mesh(PG,new T.ShaderMaterial({uniforms:{m:{value:tx},t:tu,c:{value:new T.Vector2(q>1?1/q:1,q>1?1:q)}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D m;uniform vec2 c;uniform float t;varying vec2 v;void main(){vec3 p=texture2D(m,(v-.5)*c+.5).rgb;vec2 e=min(v,1.-v);float a=smoothstep(0.,.05,min(e.x,e.y));gl_FragColor=vec4(p*mix(vec3(1.5,1.12,.78),vec3(1.1,.72,.45),v.y)*(.95+.05*sin(t*7.+v.y*3.)),a);}',transparent:true}));o.userData.i=i;m.add(o);
   if(big[i])sc.remove(big[i]);const h=Math.min(1,1.05/ar),f=new T.Mesh(new T.PlaneGeometry(4*h*ar,4*h,24,24),framed(tx,ar,i,tu));f.material.uniforms.f.value=1;f.visible=false;f.scale.setScalar(.001);sc.add(f);big[i]=f}
- CAP.forEach((_,i)=>give(photo(i).image,i));
+ CAP.forEach((_,i)=>give(photo(i).image,i));const ready=Promise.all(X.lanterns.map(async(l,i)=>{const k=await fromFile(l.photo);k&&give(k,i)}));
  const T0='We lit one for every memory',P0='Tap a lantern to open the photo inside.';
  let sel=-1;function pick(i){if(i==sel){sel=-1;$('vt').textContent=T0;$('vp').textContent=P0;return}if(big[i].scale.x<.02)big[i].position.copy(H[i].position).y+=.8;sel=i;$('vt').textContent=CAP[i];$('vp').textContent='Tap the photo to let it float away.';chime(i*2)}
- const ray=new T.Raycaster(),home=i=>asp<1?V((i%2?1:-1)*1.5+(i%3-1)*.3,4.05-Math.floor(i/2)*1.95,-1.5-i%3):V(-1.3+(i%3)*3.6+(i>2?1.2:0),i>2?-.9:2.1,-1-(i*7%4)*.9);
- return{sc,c,bl:[.38,.6,.8],tags,load(fs){readPhotos(fs,6,give)},enter(){sel=-1;big.forEach(f=>f.scale.setScalar(.001));H.forEach((m,i)=>m.position.copy(home(i)).add(V(0,-9-i,0)));$('vt').textContent=T0;$('vp').textContent=P0},
+ const ray=new T.Raycaster(),home=i=>asp<1?V((i%2?1:-1)*1.5+(i%3-1)*.3,4.05-Math.floor(i/2)*3.9/(LROW-1),-1.5-i%3):V(-1.3+(i%LCOL)*7.2/(LCOL-1)+(i>=LCOL?1.2*3/LCOL:0),i>=LCOL?-.9:2.1,-1-(i*7%4)*.9);
+ return{sc,c,bl:[.38,.6,.8],tags,ready,load(fs){readPhotos(fs,LN,give)},enter(){sel=-1;big.forEach(f=>f.scale.setScalar(.001));H.forEach((m,i)=>m.position.copy(home(i)).add(V(0,-9-i,0)));$('vt').textContent=T0;$('vp').textContent=P0},
  tap(x,y){ray.setFromCamera(new T.Vector2(x,y),c);if(sel>=0&&ray.intersectObject(big[sel])[0]){pick(sel);return}const h=ray.intersectObjects(H,true)[0];if(h)pick(h.object.userData.i)},
  up(t,dt){tu.value=t;st.value=t;L.forEach((l,i)=>{l[1]+=dt*l[5]*.8;if(l[1]>50)l[1]=-22;E.set(Math.sin(t*.5+l[4])*.09,l[4],Math.cos(t*.4+l[4])*.09);M.compose(V(l[0]+Math.sin(t*.3+l[4])*.7,l[1],l[2]),q.setFromEuler(E),V(l[3]*1.8,l[3]*1.8,l[3]*1.8));im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;
-  H.forEach((m,i)=>{const h=home(i);if(i==sel)h.add(V(0,1.1,-1.5));h.y+=Math.sin(t*.7+i*2)*.16;m.scale.setScalar(asp<1?.86:1.12);m.position.lerp(h,1-Math.exp(-dt*1.8));m.rotation.set(Math.sin(t*.6+i)*.07,Math.atan2(c.position.x-m.position.x,c.position.z-m.position.z)+Math.sin(t*.35+i*2)*.16,Math.cos(t*.5+i)*.07);const v=m.position.clone().add(V(0,.85,0)).project(c),b=tags[i];b.style.visibility=cur==3&&!menu&&sel<0?'visible':'hidden';b.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-50%)`;
+  H.forEach((m,i)=>{const h=home(i);if(i==sel)h.add(V(0,1.1,-1.5));h.y+=Math.sin(t*.7+i*2)*.16;m.scale.setScalar(asp<1?.86*3/LROW:1.12*(LCOL>3?3.4/LCOL:1));m.position.lerp(h,1-Math.exp(-dt*1.8));m.rotation.set(Math.sin(t*.6+i)*.07,Math.atan2(c.position.x-m.position.x,c.position.z-m.position.z)+Math.sin(t*.35+i*2)*.16,Math.cos(t*.5+i)*.07);const v=m.position.clone().add(V(0,.85,0)).project(c),b=tags[i];b.style.visibility=cur==3&&!menu&&sel<0?'visible':'hidden';b.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px) translate(-50%,-50%)`;
    const f=big[i],on=i==sel,k=1-Math.exp(-dt*(on?3.2:4.5)),to=on?V(asp<1?0:1.75,asp<1?1.55:.8,asp<1?3.4:3.3):m.position.clone().add(V(0,.8,0));f.position.lerp(to,k);f.scale.setScalar(f.scale.x+((on?(asp<1?.92:.9):.001)-f.scale.x)*k);f.visible=f.scale.x>.02;f.rotation.set(0,Math.max(0,.9-f.scale.x)*2.4+Math.sin(t*.5)*.07,Math.sin(t*.4)*.02)});
   c.position.set(ptr.sx*.9,.8+ptr.sy*.5,asp<1?11.5:9);c.lookAt(ptr.sx*.3,asp<1?.6:.9,-6)}}}
 
@@ -310,12 +313,15 @@ function quiz(){const u={t:{value:0},a:{value:1},k:{value:0},hue:{value:0},p:{va
  float bg=fbm(vec3(vU*vec2(a,1.)*2.2,t*.05)+fbm(vec3(vU*3.,t*.07)));vec3 c=mix(vec3(.012,.008,.03),vec3(.24,.035,.1),smoothstep(.45,1.1,bg));
  if(z<8.){vec3 q=o+d*z;vec2 e=vec2(.004,0.);vec3 n=normalize(vec3(map(q+e.xyy)-map(q-e.xyy),map(q+e.yxy)-map(q-e.yxy),map(q+e.yyx)-map(q-e.yyx)));vec3 r=reflect(d,n);float f=pow(1.-max(dot(n,-d),0.),2.5);vec3 ir=.5+.5*cos(6.283*(f*1.1+dot(n,vec3(.3,.5,.2))*.45+hue+vec3(0.,.3,.62)));c=env(r)*mix(vec3(1.),ir*1.7,.65)+ir*f*.75+.02;}
  c+=k*.12*vec3(1.,.6,.4);gl_FragColor=vec4(c,1.);}`);
- const A=['The TV remote','Her favourite mug','The balcony window','The good umbrella'];$('ans').innerHTML=A.map(a=>`<button class="pill">${a}</button>`).join('');let kick=0,hue=0;[...$('ans').children].forEach((b,i)=>b.onclick=()=>{kick=1;const y=i==2;hue=y?.33:.02;[...$('ans').children].forEach((o,j)=>o.className='pill '+(j==i?(y?'yes':'no'):''));$('as').textContent=y?'Correct. This secret stays between us.':'Wrong. Wait, did we break that too?';y?chime(3):boom(.4)});
- return{sc,c:new T.Camera(),bl:[.45,.6,.75],enter(){},up(t,dt){u.t.value=t;u.a.value=asp;kick*=Math.exp(-dt*1.6);u.k.value=kick;u.hue.value+=(hue-u.hue.value)*.05;u.p.value.set(ptr.sx,ptr.sy)}}}
+let kick=0,hue=0,n=0,score=0,tm;const Q=X.quiz;
+ function ask(){const q=Q[n];$('qt').textContent=q.q;$('qn').textContent=`Question ${n+1} of ${Q.length}`;$('as').textContent='';$('ans').hidden=false;$('ans').replaceChildren(...q.a.map((a,i)=>{const b=document.createElement('button');b.className='pill';b.textContent=a;b.onclick=()=>answer(b,i);return b}));$('qgo').hidden=true}
+ function answer(b,i){const q=Q[n],y=i===q.right;if(!$('qgo').hidden)return;kick=1;hue=y?.33:.02;[...$('ans').children].forEach((o,j)=>o.className='pill '+(j===q.right?'yes':'no'));if(y)score++;$('as').textContent=y?q.yes:q.no;y?chime(3):boom(.4);$('qgo').hidden=false;$('qgo').textContent=n<Q.length-1?'Next question':'See my score'}
+ $('qgo').onclick=()=>{n++;if(n<Q.length)return ask();$('qn').textContent='Final score';$('qt').textContent=`${score} out of ${Q.length}`;$('as').textContent=score===Q.length?'Perfect. You really were paying attention.':score>2?'Not bad. I will allow it.':'We need to spend more time together.';$('ans').hidden=true;$('qgo').hidden=true;kick=1;chime(5);finish(4)};
+ return{sc,c:new T.Camera(),bl:[.45,.6,.75],enter(){n=score=0;ask()},up(t,dt){u.t.value=t;u.a.value=asp;kick*=Math.exp(-dt*1.6);u.k.value=kick;u.hue.value+=(hue-u.hue.value)*.05;u.p.value.set(ptr.sx,ptr.sy)}}}
 
 /* ---------- 6. Torch-lit wall ---------- */
-const CLUES=[['I stay cold all year, and you visit me at midnight without saying hello.','FROST',0],['We go everywhere with you, always in pairs, and we sleep by the door.','LACES',1],['Smile at me and I smile back. I saw you a year older before anyone.','ECHO',0],['Every dream you had this year, you had on top of me.','DREAM',1]];
-let step=0;
+const CLUES=X.hunt;
+let step=Math.min(CLUES.length,mem.get('step',0));
 function hunt(){const k=document.createElement('canvas'),x=k.getContext('2d'),tx=new T.CanvasTexture(k),u={t:{value:0},a:{value:1},m:{value:tx},p:{value:new T.Vector2()},fl:{value:0}};
  const sc=flat(u,`uniform float t,a,fl;uniform sampler2D m;uniform vec2 p;
  float H(vec2 q){vec2 b=q*vec2(3.1,7.4);float r=floor(b.y);b.x+=.5*mod(r,2.)+.12*h1(vec3(r,1.,2.));vec2 i=floor(b),f=fract(b);float w=ns(vec3(q*26.,1.))*.05;float e=smoothstep(.0,.09+w,min(f.x,1.-f.x)*2.1)*smoothstep(.0,.17+w,min(f.y,1.-f.y));float id=h1(vec3(i,4.));return e*(.65+.35*id)+fbm(vec3(q*9.,id*5.))*.45+fbm(vec3(q*38.,2.))*.16;}
@@ -328,10 +334,11 @@ function hunt(){const k=document.createElement('canvas'),x=k.getContext('2d'),tx
  float du=0.;for(int i=0;i<3;i++){float f=float(i);vec2 g=(vU*vec2(a,1.)+vec2(sin(t*.1+f),t*.02*(f+1.)))*(9.+f*6.);vec2 id=floor(g);float hh=h1(vec3(id,f));vec2 o=fract(g)-.5-.3*vec2(sin(hh*40.+t*.6),cos(hh*70.+t*.5));du+=step(.72,hh)*smoothstep(.05,.0,length(o));}
  c+=du*sp*vec3(1.,.85,.65)*.35;gl_FragColor=vec4(c,1.);}`);
  function paint(){const w=innerWidth,h=innerHeight,s=Math.min(2,1600/w);k.width=w*s;k.height=h*s;x.scale(s,s);x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';const f=Math.max(24,Math.min(54,w*.044));x.font=`500 ${f}px Unbounded, sans-serif`;x.textAlign='center';x.textBaseline='middle';
-  const txt=step<4?CLUES[step][0]:'Follow the light to the place we always hid from chores.';const ls=[];let l='';for(const wd of txt.split(' ')){if(x.measureText(l+' '+wd).width>Math.min(w*.84,900)){ls.push(l);l=wd}else l=l?l+' '+wd:wd}ls.push(l);const y0=h*.36-(ls.length-1)*f*.68;ls.forEach((s,i)=>x.fillText(s,w/2,y0+i*f*1.36));tx.dispose();tx.needsUpdate=true}
- const nums=()=>$('nums').innerHTML=CLUES.map((c,i)=>`<i class="${i<step?'got':''}">${i<step?c[2]:'?'}</i>`).join('');nums();let fl=0,idx=.0,idy=.3;
- $('hf').onsubmit=e=>{e.preventDefault();if(step>3)return;if($('word').value.trim().toUpperCase()==CLUES[step][1]){step++;fl=1;chime(step*2);$('word').value='';nums();$('cl').textContent=step<4?'That is the one. A new clue is on the wall.':'That is all four numbers. Read the wall, then find the box.';$('hf').hidden=step>3;setTimeout(paint,250)}else{boom(.3);$('cl').textContent='That is not the word on the card. Keep looking.'}};
- return{sc,c:new T.Camera(),bl:[.3,.6,.85],paint,enter(){paint();$('hf').hidden=step>3},up(t,dt){u.t.value=t;u.a.value=asp;fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.55;Y=.28+Math.sin(t*.9)*.2}idx+=(X-idx)*Math.min(1,dt*7);idy+=(Y-idy)*Math.min(1,dt*7);u.p.value.set(idx,idy)}}}
+  const txt=step<CLUES.length?CLUES[step].riddle:X.giftSpot;const ls=[];let l='';for(const wd of txt.split(' ')){if(x.measureText(l+' '+wd).width>Math.min(w*.84,900)){ls.push(l);l=wd}else l=l?l+' '+wd:wd}ls.push(l);const y0=h*.36-(ls.length-1)*f*.68;ls.forEach((s,i)=>x.fillText(s,w/2,y0+i*f*1.36));tx.dispose();tx.needsUpdate=true}
+ const nums=()=>$('nums').innerHTML=CLUES.map((c,i)=>`<i class="${i<step?'got':''}">${i<step?c.number:'?'}</i>`).join('');nums();let fl=0,idx=.0,idy=.3;
+ $('hint').onclick=()=>{if(step<CLUES.length)$('cl').textContent='Hint: '+CLUES[step].hint};
+ $('hf').onsubmit=e=>{e.preventDefault();if(step>=CLUES.length)return;if($('word').value.trim().toUpperCase()===CLUES[step].word.toUpperCase()){step++;mem.set('step',step);if(step===CLUES.length)finish(5);fl=1;chime(step*2);$('word').value='';nums();$('cl').textContent=step<CLUES.length?'That is the one. A new clue is on the wall.':'That is all four numbers. Read the wall, then find the box.';$('hf').hidden=$('hint').hidden=step>=CLUES.length;setTimeout(paint,250)}else{boom(.3);$('cl').textContent='That is not the word on the card. Keep looking.'}};
+ return{sc,c:new T.Camera(),bl:[.3,.6,.85],paint,enter(){paint();nums();const d=step>=CLUES.length;$('hf').hidden=$('hint').hidden=d;$('cl').textContent=d?'You have all four numbers. Read the wall, then find the box.':step?'Welcome back. Your next clue is still on the wall.':'Move your torch across the wall. Something is written there.';if(d)finish(5)},up(t,dt){u.t.value=t;u.a.value=asp;fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.55;Y=.28+Math.sin(t*.9)*.2}idx+=(X-idx)*Math.min(1,dt*7);idy+=(Y-idy)*Math.min(1,dt*7);u.p.value.set(idx,idy)}}}
 
 /* ---------- 7. The box ---------- */
 function gift(){const sc=new T.Scene(),c=cam(40),tu={value:0},dw={value:0};const pm=new T.PMREMGenerator(gl);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.32;
@@ -348,30 +355,37 @@ function gift(){const sc=new T.Scene(),c=cam(40),tu={value:0},dw={value:0};const
  const key=new T.SpotLight('#ffd8b8',160,40,.42,.7);key.position.set(-4.5,8,6.5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;sc.add(key,key.target);const rim=new T.PointLight('#5b8dff',26,14);rim.position.set(0,4.6,-4.2);sc.add(rim);const inn=new T.PointLight('#ffb070',0,16);inn.position.set(0,1.6,0);sc.add(inn);
  const bu={k:{value:0},t:tu},beam=new T.Mesh(new T.CylinderGeometry(3.6,1.3,9,48,1,true).translate(0,4.5,0),mat(bu,'uniform float k,t;void main(){float y=vU.y;float s=.45+.55*ns(vec3(vU.x*34.,t*.25,0.));vec3 E=normalize(cameraPosition-vW);float f=pow(abs(dot(normalize(vN),E)),1.6);gl_FragColor=vec4(vec3(1.,.62,.32)*pow(1.-y,2.)*s*f*k,1.);}',{side:T.DoubleSide,...ADD}));beam.position.y=1.2;sc.add(beam);
  const N=520,cf=new T.InstancedMesh(new T.PlaneGeometry(.11,.17),new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.3,metalness:.35}),N),P=[];cf.frustumCulled=false;cf.visible=false;sc.add(cf);for(let i=0;i<N;i++)cf.setColorAt(i,C(HUE[i%7]));
- const sh=shells(sc,6,false);let open=0,ot=0,nf=0;const M=new T.Matrix4(),q=new T.Quaternion(),E=new T.Euler(),ray=new T.Raycaster();
- function burst(){open=1;ot=0;nf=1.4;cf.visible=true;P.length=0;for(let i=0;i<N;i++)P.push({p:V((R()-.5)*2,1.6,(R()-.5)*1.4),v:V((R()-.5)*7,6+R()*9,(R()-.5)*6),r:R()*9,s:2+R()*6});boom(1);chime(0);setTimeout(()=>chime(5),500);$('gt').textContent='01 / 01. It was your birthday all along.';$('gp').textContent='Your letter to him appears here. Then he opens the real box in front of him.'}
- function turn(i){if(open)return;dials[i]=(dials[i]+1)%10;if(on)chime(-12+i);$('gp').textContent='Your numbers: '+dials.join(' ');if(dials.join('')=='0101')setTimeout(()=>open||burst(),700)}
- return{sc,c,bl:[.32,.6,.9],turn,burst,enter(){open=0;ot=0;dials.fill(0);cf.visible=false;$('gt').textContent='Four numbers. One lock.';$('gp').textContent='Tap the dials to turn them.'+(step>3?'':' Preview tip: the code is 0 1 0 1.')},tap(x,y){ray.setFromCamera(new T.Vector2(x,y),c);const h=ray.intersectObjects(DD,true)[0];if(h)turn(h.object.userData.i)},
+ const CODE=CLUES.map(c=>c.number).join(''),sh=shells(sc,6,false);let lt=[],open=0,ot=0,nf=0;const M=new T.Matrix4(),q=new T.Quaternion(),E=new T.Euler(),ray=new T.Raycaster();
+ function burst(){open=1;ot=0;nf=1.4;cf.visible=true;P.length=0;for(let i=0;i<N;i++)P.push({p:V((R()-.5)*2,1.6,(R()-.5)*1.4),v:V((R()-.5)*7,6+R()*9,(R()-.5)*6),r:R()*9,s:2+R()*6});boom(1);chime(0);setTimeout(()=>chime(5),500);$('gt').textContent=CODE==='0101'?'01 / 01. It was your birthday all along.':'It opened. This one is yours.';$('gp').textContent='';finish(6);lt=[setTimeout(letter,calm?500:4200)]}
+ function letter(){$('gift').classList.add('read');$('gt').textContent='Happy birthday, '+X.name+'.';$('letter').hidden=false;$('letter').replaceChildren(...X.letter.map((t,i)=>{const p=document.createElement('p');p.textContent=t;p.style.animationDelay=i*(calm?0:1.5)+'s';return p}))}
+ function turn(i){if(open)return;dials[i]=(dials[i]+1)%10;if(on)chime(-12+i);$('gp').textContent='Your numbers: '+dials.join(' ');if(dials.join('')===CODE)setTimeout(()=>open||burst(),700)}
+ return{sc,c,bl:[.32,.6,.9],turn,burst,enter(){open=0;ot=0;dials.fill(0);cf.visible=false;lt.forEach(clearTimeout);$('letter').hidden=true;$('gift').classList.remove('read');$('gt').textContent='Four numbers. One lock.';$('gp').textContent='Tap the dials to turn them.'},tap(x,y){ray.setFromCamera(new T.Vector2(x,y),c);const h=ray.intersectObjects(DD,true)[0];if(h)turn(h.object.userData.i)},
  up(t,dt){tu.value=t;if(open)ot+=dt;const k=1-Math.exp(-ot*1.6);DD.forEach((p,i)=>{const g=-dials[i]*Math.PI/5;let d=g-p.rotation.x;d=Math.atan2(Math.sin(d),Math.cos(d));p.rotation.x+=d*Math.min(1,dt*9)});lid.rotation.x=open?-1.95*k+Math.sin(ot*9)*.09*Math.exp(-ot*2):0;inn.intensity=k*22;bu.k.value=k*.42;dw.value+=((open?Math.min(1,Math.max(0,(ot-1)/4)):0)-dw.value)*.08;sc.environmentIntensity=.32+dw.value*.5;
   if(open){P.forEach((o,i)=>{o.v.y-=9*dt*.55;o.v.multiplyScalar(Math.exp(-dt*.9));if(o.p.y>.03)o.p.addScaledVector(o.v,dt);else o.p.y=.02;E.set(t*o.s+o.r,t*o.s*.7,o.r);M.compose(o.p,q.setFromEuler(E),V(1,1,1));cf.setMatrixAt(i,M)});cf.instanceMatrix.needsUpdate=true;nf-=dt;if(nf<0){sh.fire((R()-.5)*26*Math.min(1,asp),9+R()*7,-22,6+R()*4);nf=.7}}sh.up(dt);
   const D=(asp<1?13.5:8.6)+k*1.6,a=Math.sin(t*.16)*.2+ptr.sx*.35;B.rotation.y=0;c.position.set(Math.sin(a)*D,2.5+ptr.sy*.7,Math.cos(a)*D);c.lookAt(asp<1?0:-1.15,asp<1?.35:1+k*.6,0)}}}
 
 /* ---------- director ---------- */
-const CH=[['Orbit','The opening'],['Midnight','12:00 am'],['Memory lane','12:05 am'],['Lanterns','12:20 am'],['Brother quiz','9:00 am'],['Treasure hunt','11:00 am'],['The box','The finale']];
-let cur=-1,menu=false,tr=null,S=[];const sec=[...document.querySelectorAll('.sc')];
-function set(i){cur=i;const s=S[i];rp.scene=s.sc;rp.camera=s.c;[bloom.strength,bloom.radius,bloom.threshold]=s.bl;s.enter();ui();size()}
-function ui(){sec.forEach((e,j)=>e.classList.toggle('on',j==cur&&!menu));$('next').textContent=cur<6?'Next: '+CH[cur+1][0]:'Back to orbit';$('next').hidden=menu||cur==0;$('addp').hidden=(cur!=2&&cur!=3)||menu;[...$('ml').children].forEach((l,j)=>l.firstChild.setAttribute('aria-current',j==cur));if(cur!=3)S[3].tags.forEach(b=>b.style.visibility='hidden')}
+const CH=[['Orbit','The opening'],['Midnight','Fireworks'],['Memory lane','Photos'],['Lanterns','More photos'],['Brother quiz',X.quiz.length+' questions'],['Treasure hunt',X.hunt.length+' cards'],['The box','The finale']];
+let nt,cur=-1,menu=false,tr=null,S=[];const sec=[...document.querySelectorAll('.sc')];
+function set(i){cur=i;if(i&&!HOST)mem.set('at',i);const s=S[i];rp.scene=s.sc;rp.camera=s.c;[bloom.strength,bloom.radius,bloom.threshold]=s.bl;s.enter();ui();size();clearTimeout(nt);if(i>0&&i<4)nt=setTimeout(()=>finish(i),HOST?0:[0,9000,7000,6000][i])}
+const done=new Set();
+function finish(i){done.add(i);if(i<6&&reached<i+1){reached=i+1;mem.set('reached',reached)}ui()}
+const canNext=()=>HOST||reached>cur||done.has(cur);
+function ui(){sec.forEach((e,j)=>e.classList.toggle('on',j==cur&&!menu));$('next').textContent=cur<6?'Next: '+CH[cur+1][0]:'Watch it again';$('next').hidden=menu||cur<1||!canNext()||(cur==6&&!done.has(6));$('mb').hidden=!HOST&&reached<2&&!menu;$('addp').hidden=!HOST||(cur!=2&&cur!=3)||menu;[...$('ml').children].forEach((l,j)=>{const b=l.firstChild;b.setAttribute('aria-current',j==cur);b.disabled=j>reached;b.lastChild.textContent=j>reached?'Locked':CH[j][1]});if(cur!=3)S[3].tags.forEach(b=>b.style.visibility='hidden')}
 function go(i){if(tr||i==cur)return;if(calm){set(i);return}tr={i,t:0,d:0}}
 function toggle(v){menu=v;$('menu').classList.toggle('on',v);$('mb').textContent=v?'Close':'Chapters';$('mb').setAttribute('aria-expanded',v);ui()}
 function size(){const w=innerWidth,h=innerHeight;asp=w/h;gl.setPixelRatio(dpr);gl.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);S.forEach(s=>{if(s.c.isPerspectiveCamera){s.c.aspect=asp;s.c.updateProjectionMatrix()}})}
 const yieldUI=m=>{$('lp').textContent=m;return new Promise(r=>setTimeout(r,20))};
 await Promise.race([Promise.all([document.fonts.load('800 80px Unbounded'),document.fonts.load('500 40px Unbounded')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 asp=innerWidth/innerHeight;
-for(const [f,m] of [[earth,'Turning the Earth'],[midnight,'Loading fireworks'],[memories,'Developing photos'],[lanterns,'Lighting lanterns'],[quiz,'Melting metal'],[hunt,'Hiding clues'],[gift,'Locking the box']]){await yieldUI(m);S.push(f())}
-$('ml').innerHTML=CH.map(c=>`<li><button>${c[0]}<span>${c[1]}</span></button></li>`).join('');
+for(const [f,m] of [[earth,'Gathering sparks'],[midnight,'Loading fireworks'],[memories,'Developing photos'],[lanterns,'Lighting lanterns'],[quiz,'Melting metal'],[hunt,'Hiding clues'],[gift,'Locking the box']]){await yieldUI(m);const s=f();S.push(s);try{await Promise.race([gl.compileAsync(s.sc,s.c),new Promise(r=>setTimeout(r,2500))])}catch{}}
+await yieldUI('Framing your photos');await Promise.race([Promise.all([S[2].ready,S[3].ready]),new Promise(r=>setTimeout(r,12000))]);
+$('ml').innerHTML=CH.map(c=>`<li><button>${c[0]}<span></span></button></li>`).join('');
 [...$('ml').children].forEach((l,i)=>{const b=l.firstChild;b.onclick=()=>{toggle(false);go(i)}});
-$('mb').onclick=()=>toggle(!menu);$('next').onclick=()=>go((cur+1)%7);
-$('name').value=NAME=='BROTHER'?'':NAME;$('nf').onsubmit=e=>{e.preventDefault();NAME=($('name').value.trim()||'BROTHER').toUpperCase();try{localStorage.setItem('jan1-name',NAME)}catch{}toggle(false);cur==1?S[1].enter():go(1)};
+$('mb').onclick=()=>toggle(!menu);$('next').onclick=()=>{if(cur==6&&!HOST)mem.set('at',1);go((cur+1)%7)};
+$('host').hidden=!HOST;$('name').value=mem.get('name','');$('nf').onsubmit=e=>{e.preventDefault();const v=$('name').value.trim();mem.set('name',v);NAME=(v||X.name).toUpperCase();toggle(false);cur==1?S[1].enter():go(1)};
+$('reset').onclick=()=>{for(const k of['at','reached','step','name'])try{localStorage.removeItem('jan1-'+k)}catch{}step=0;$('name').value='';NAME=X.name.toUpperCase();$('hs').textContent='Done. This device now starts from the beginning.'};
+addEventListener('hashchange',()=>location.reload());document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():on&&ac.resume();if(!document.hidden)last=performance.now()});
 $('files').onchange=e=>{S[cur].load?.(e.target.files);e.target.value=''};
 let dn=null;const cv=$('gl'),mv=e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=1-e.clientY/innerHeight*2;ptr.moved=performance.now()};
 addEventListener('pointermove',e=>{mv(e);if(dn&&cur==2)S[2].drag(-(e.clientX-dn.lx+(e.clientY-dn.ly))/260);if(dn){dn.lx=e.clientX;dn.ly=e.clientY}});
@@ -388,7 +402,7 @@ function loop(n){const raw=(n-last)/1000;last=n;step1(Math.min(raw,.05)*(calm?.4
  slow=raw>.03&&raw<.5?slow+1:Math.max(0,slow-2);if(slow>50&&dpr>.8){dpr=Math.max(.8,dpr*.8);slow=0;size()}
  requestAnimationFrame(loop)}
 set(0);$('load').classList.add('off');requestAnimationFrame(loop);
-window.film1={go:i=>{tr=null;film.uniforms.w.value=0;set(i)},skip:s=>{for(let i=0;i<s*30;i++)step1(1/30)},S};
+if(HOST)window.film1={go:i=>{tr=null;film.uniforms.w.value=0;set(i)},skip:s=>{for(let i=0;i<s*30;i++)step1(1/30)},S};
 </script>
 </body>
 </html>
