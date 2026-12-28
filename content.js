@@ -39,6 +39,9 @@ window.CONTENT = {
   ],
   giftSpot: 'Now look in the one place you never clean.',
 
+  /* rises out of the box when the lock opens. The 3D ball itself is drawn in index.html. */
+  gift: { title: 'The one you asked for.', text: 'A red SG Shield 20 leather ball. Tap it to give it a spin.' },
+
   letter: [
     'The whole world stays up for the first of January. I am the only one who knows the real reason.',
     'Thank you for every fight we forgot by dinner, every secret you kept, and every time you showed up without being asked.',

@@ -1,0 +1,11 @@
+.git
+.assetsignore
+.gitignore
+.vercelignore
+.wrangler
+node_modules
+wrangler.jsonc
+vercel.json
+README.md
+cards.html
+photos/.gitkeep
