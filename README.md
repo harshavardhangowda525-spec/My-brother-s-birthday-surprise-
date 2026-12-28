@@ -7,6 +7,7 @@ A birthday experience in seven chapters: opening, fireworks, memory lane, lanter
 - `photos/`: put pictures here and name them in `content.js`
 - `cards.html`: print this for the four hunt cards and your setup sheet
 - Add `#host` to the link to unlock every chapter and reset a device after rehearsing
+- Add `#gift` to open straight on the finale
 
 The finale reveals the gift set in `gift` inside `content.js`. Hosted on Cloudflare Workers (`wrangler.jsonc`, `_headers`, `.assetsignore`).
 

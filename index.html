@@ -86,7 +86,7 @@ input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;bo
 <script type="module">
 import * as T from './vendor/three.min.js';
 const {EffectComposer,RenderPass,ShaderPass,UnrealBloomPass,OutputPass,RoomEnvironment,RoundedBoxGeometry}=T;
-const X=window.CONTENT, HOST=location.hash==='#host';
+const X=window.CONTENT, GIFT=location.hash==='#gift',HOST=GIFT||location.hash==='#host';
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('jan1-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('jan1-'+k,JSON.stringify(v))}catch{}}};
 let reached=HOST?6:mem.get('reached',0);
 const $=i=>document.getElementById(i), R=Math.random, V=(x,y,z)=>new T.Vector3(x,y,z), C=h=>new T.Color(h);
@@ -413,7 +413,9 @@ function step1(dt){tt+=dt;ptr.sx+=(ptr.x-ptr.sx)*.05;ptr.sy+=(ptr.y-ptr.sy)*.05;
 function loop(n){const raw=(n-last)/1000;last=n;step1(Math.min(raw,.05)*(calm?.4:1));comp.render();
  slow=raw>.03&&raw<.5?slow+1:Math.max(0,slow-2);if(slow>50&&dpr>.8){dpr=Math.max(.8,dpr*.8);slow=0;size()}
  requestAnimationFrame(loop)}
-set(0);$('load').classList.add('off');requestAnimationFrame(loop);
+set(GIFT?6:0);$('load').classList.add('off');requestAnimationFrame(loop);
+/* #gift opens straight on the finale and turns the dials by itself */
+if(GIFT){let d=1500;CLUES.forEach((c,i)=>{for(let n=0;n<c.number;n++)setTimeout(()=>cur==6&&S[6].turn(i),d+=450)})}
 if(HOST)window.film1={go:i=>{tr=null;film.uniforms.w.value=0;set(i)},skip:s=>{for(let i=0;i<s*30;i++)step1(1/30)},S};
 </script>
 </body>
