@@ -42,6 +42,10 @@ header div{display:flex;gap:10px}
 #as{min-height:26px}#ans .yes{background:#fff;color:#07080f}#ans .no{opacity:.45}
 form{display:flex;gap:10px;flex-wrap:wrap}
 input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);font-size:17px}
+/* phone keyboard open: keep the riddle clear of the answer box */
+body.typing #hint,body.typing #nums{display:none}body.typing .sc{padding-bottom:18px}
+/* live blur over a moving picture is slow on phones */
+@media(pointer:coarse){.pill,#open button,#letter{backdrop-filter:none;-webkit-backdrop-filter:none}.pill:not(.solid):not(.yes){background:rgba(38,30,44,.62)}#letter{background:rgba(18,8,16,.84)}}
 #hint{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #nums{display:flex;gap:10px;font:500 26px Unbounded,system-ui}
 #nums i{font-style:normal;width:54px;height:60px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:.5s}
@@ -76,7 +80,7 @@ input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;bo
 <section class="sc"><h2 id="mt"></h2><p id="mp"></p></section>
 <section class="sc"><h2 id="vt" aria-live="polite">We lit one for every memory</h2><p id="vp">Tap a lantern to open the photo inside.</p></section>
 <section class="sc"><p id="qn"></p><h2 id="qt"></h2><div id="ans"></div><p id="as" aria-live="polite"></p><button class="pill solid" id="qgo" hidden></button></section>
-<section class="sc"><p id="cl" aria-live="polite">Move your torch across the wall. Something is written there.</p><form id="hf"><input type="text" id="word" aria-label="Secret word on the card you found" placeholder="Secret word on the card" autocomplete="off"><button class="pill solid">Check</button></form><button id="hint">I need a hint</button><div id="nums" aria-label="Padlock numbers"></div></section>
+<section class="sc"><p id="cl" aria-live="polite">Move your torch across the wall. Something is written there.</p><form id="hf"><input type="text" id="word" aria-label="Secret word on the card you found" placeholder="Secret word on the card" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="pill solid">Check</button></form><button id="hint">I need a hint</button><div id="nums" aria-label="Padlock numbers"></div></section>
 <section class="sc" id="gift"><h2 id="gt">Four numbers. One lock.</h2><p id="gp" aria-live="polite">Tap the dials to turn them.</p><div id="letter" hidden></div></section>
 
 <button class="pill" id="next"></button>
@@ -104,10 +108,10 @@ const film=new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0},w:{value:
 varying vec2 v;uniform sampler2D tDiffuse;uniform float t,w;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+t*3.1)*43758.5453);}
 void main(){vec2 d=v-.5;float r=dot(d,d);vec3 c=vec3(0.);
- float amt=w*.55;
- for(int i=0;i<8;i++){float k=1.-amt*(float(i)+h(v))/8.;float ca=.0035*r*4.+w*.03;
-  c+=vec3(texture2D(tDiffuse,.5+d*k*(1.+ca)).r,texture2D(tDiffuse,.5+d*k).g,texture2D(tDiffuse,.5+d*k*(1.-ca)).b);}
- c/=8.;c*=1.-r*1.05;c+=(h(v*917.)-.5)*.045;c=mix(c,vec3(1.,.93,.88),smoothstep(.55,1.,w));gl_FragColor=vec4(c,1.);}`});
+ if(w<.002){float ca=.0035*r*4.;c=vec3(texture2D(tDiffuse,.5+d*(1.+ca)).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,.5+d*(1.-ca)).b);}
+ else{float amt=w*.55;for(int i=0;i<8;i++){float k=1.-amt*(float(i)+h(v))/8.;float ca=.0035*r*4.+w*.03;
+  c+=vec3(texture2D(tDiffuse,.5+d*k*(1.+ca)).r,texture2D(tDiffuse,.5+d*k).g,texture2D(tDiffuse,.5+d*k*(1.-ca)).b);}c/=8.;}
+ c*=1.-r*1.05;c+=(h(v*917.)-.5)*.045;c=mix(c,vec3(1.,.93,.88),smoothstep(.55,1.,w));gl_FragColor=vec4(c,1.);}`});
 [rp,bloom,new OutputPass(),film].forEach(p=>comp.addPass(p));
 
 const N3=`
@@ -323,22 +327,28 @@ let kick=0,hue=0,n=0,score=0,tm;const Q=X.quiz;
 const CLUES=X.hunt;
 let step=Math.min(CLUES.length,mem.get('step',0));
 function hunt(){const k=document.createElement('canvas'),x=k.getContext('2d'),tx=new T.CanvasTexture(k),u={t:{value:0},a:{value:1},m:{value:tx},p:{value:new T.Vector2()},fl:{value:0}};
- const sc=flat(u,`uniform float t,a,fl;uniform sampler2D m;uniform vec2 p;
+ /* the brick wall never changes, so it is drawn once into two textures; each frame only lights it */
+ const WALL=`uniform float a;
  float H(vec2 q){vec2 b=q*vec2(3.1,7.4);float r=floor(b.y);b.x+=.5*mod(r,2.)+.12*h1(vec3(r,1.,2.));vec2 i=floor(b),f=fract(b);float w=ns(vec3(q*26.,1.))*.05;float e=smoothstep(.0,.09+w,min(f.x,1.-f.x)*2.1)*smoothstep(.0,.17+w,min(f.y,1.-f.y));float id=h1(vec3(i,4.));return e*(.65+.35*id)+fbm(vec3(q*9.,id*5.))*.45+fbm(vec3(q*38.,2.))*.16;}
- void main(){vec2 q=(vU-.5)*vec2(a,1.)*1.5+4.;vec2 l=p*.5*vec2(a,1.)*1.5+4.;vec2 e=vec2(.0035,0.);float h=H(q);vec3 n=normalize(vec3((H(q-e)-H(q+e))*.9,(H(q-e.yx)-H(q+e.yx))*.9,.055));
- vec3 L=vec3(l-q,.34);float d=length(L);L/=d;float r=length(l-q);float sp=smoothstep(.62,.12,r)*(.94+.06*sin(r*42.))*.8+.22*smoothstep(1.1,.2,r);sp*=.94+.06*ns(vec3(t*9.,0.,0.));
- float df=max(dot(n,L),0.);float s=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),26.);
- vec3 al=mix(vec3(.2,.09,.065),vec3(.36,.2,.15),fbm(vec3(q*4.,8.)));al*=.45+.75*smoothstep(.3,1.1,h);al=mix(al,vec3(.09,.11,.07),smoothstep(.55,.8,fbm(vec3(q*2.2,3.)))*.6);
- vec3 li=vec3(1.,.86,.68)*sp*1.15/(.62+d*d*1.1);vec3 c=al*df*li*1.1+s*li*.1+al*.022;
- float tm=texture2D(m,vU).r;float wear=smoothstep(.08,.4,h*.5+fbm(vec3(q*20.,7.))*.55);float pt=tm*wear;c=mix(c,vec3(1.,.93,.82)*li*(1.05+df*.5),pt*.96);c+=pt*fl*vec3(1.,.5,.3)*2.;
- float du=0.;for(int i=0;i<3;i++){float f=float(i);vec2 g=(vU*vec2(a,1.)+vec2(sin(t*.1+f),t*.02*(f+1.)))*(9.+f*6.);vec2 id=floor(g);float hh=h1(vec3(id,f));vec2 o=fract(g)-.5-.3*vec2(sin(hh*40.+t*.6),cos(hh*70.+t*.5));du+=step(.72,hh)*smoothstep(.05,.0,length(o));}
+ `,bk={a:{value:1}},shape=flat(bk,WALL+`void main(){vec2 q=(vU-.5)*vec2(a,1.)*1.5+4.;vec2 e=vec2(.0035,0.);float h=H(q);vec3 n=normalize(vec3((H(q-e)-H(q+e))*.9,(H(q-e.yx)-H(q+e.yx))*.9,.055));gl_FragColor=vec4(n,smoothstep(.08,.4,h*.5+fbm(vec3(q*20.,7.))*.55));}`),
+ skin=flat(bk,WALL+`void main(){vec2 q=(vU-.5)*vec2(a,1.)*1.5+4.;vec3 al=mix(vec3(.2,.09,.065),vec3(.36,.2,.15),fbm(vec3(q*4.,8.)));al*=.45+.75*smoothstep(.3,1.1,H(q));al=mix(al,vec3(.09,.11,.07),smoothstep(.55,.8,fbm(vec3(q*2.2,3.)))*.6);gl_FragColor=vec4(al,1.);}`),
+ rt=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false}),nT=rt(),cT=rt(),bc=new T.Camera();let ba=0;
+ function bake(){if(asp<=ba)return;ba=asp;bk.a.value=ba;const h=Math.min(1200,Math.round(innerHeight*dpr)),w=Math.min(2048,Math.round(h*ba));for(const [q,o] of[[nT,shape],[cT,skin]]){q.setSize(w,h);gl.setRenderTarget(q);gl.render(o,bc)}gl.setRenderTarget(null)}
+ Object.assign(u,{nm:{value:nT.texture},cm:{value:cT.texture},s:{value:1},fk:{value:1}});
+ const sc=flat(u,`uniform float t,a,fl,s,fk;uniform sampler2D m,nm,cm;uniform vec2 p;
+ void main(){vec2 q=(vU-.5)*vec2(a,1.)*1.5;vec2 l=p*.5*vec2(a,1.)*1.5;vec2 bu=vec2((vU.x-.5)*s+.5,vU.y);vec4 nw=texture2D(nm,bu);vec3 n=normalize(nw.xyz),al=texture2D(cm,bu).rgb;
+ vec3 L=vec3(l-q,.34);float d=length(L);L/=d;float r=length(l-q);float sp=smoothstep(.66,.12,r)*(.94+.06*sin(r*42.))*.8+.24*smoothstep(1.15,.2,r);sp*=fk;
+ float df=max(dot(n,L),0.);float g=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),26.);
+ vec3 li=vec3(1.,.86,.68)*sp*1.15/(.62+d*d*1.1);vec3 c=al*df*li*1.1+g*li*.1+al*.03;
+ float pt=texture2D(m,vU).r*mix(nw.w,1.,.35);c=mix(c,vec3(1.,.93,.82)*(li*(1.05+df*.5)+.3),pt*.96);c+=pt*fl*vec3(1.,.5,.3)*2.;
+ float du=0.;for(int i=0;i<2;i++){float f=float(i);vec2 g=(vU*vec2(a,1.)+vec2(sin(t*.1+f),t*.02*(f+1.)))*(9.+f*6.);vec2 id=floor(g);float hh=h1(vec3(id,f));vec2 o=fract(g)-.5-.3*vec2(sin(hh*40.+t*.6),cos(hh*70.+t*.5));du+=step(.72,hh)*smoothstep(.05,.0,length(o));}
  c+=du*sp*vec3(1.,.85,.65)*.35;gl_FragColor=vec4(c,1.);}`);
- function paint(){const w=innerWidth,h=innerHeight,s=Math.min(2,1600/w);k.width=w*s;k.height=h*s;x.scale(s,s);x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';const f=Math.max(24,Math.min(54,w*.044));x.font=`500 ${f}px Unbounded, sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ function paint(){bake();const w=innerWidth,h=innerHeight,s=Math.min(dpr,1600/w);k.width=w*s;k.height=h*s;x.scale(s,s);x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';const f=Math.max(24,Math.min(54,w*.044));x.font=`500 ${f}px Unbounded, sans-serif`;x.textAlign='center';x.textBaseline='middle';
   const txt=step<CLUES.length?CLUES[step].riddle:X.giftSpot;const ls=[];let l='';for(const wd of txt.split(' ')){if(x.measureText(l+' '+wd).width>Math.min(w*.84,900)){ls.push(l);l=wd}else l=l?l+' '+wd:wd}ls.push(l);const y0=h*.36-(ls.length-1)*f*.68;ls.forEach((s,i)=>x.fillText(s,w/2,y0+i*f*1.36));tx.dispose();tx.needsUpdate=true}
  const nums=()=>$('nums').innerHTML=CLUES.map((c,i)=>`<i class="${i<step?'got':''}">${i<step?c.number:'?'}</i>`).join('');nums();let fl=0,idx=.0,idy=.3;
  $('hint').onclick=()=>{if(step<CLUES.length)$('cl').textContent='Hint: '+CLUES[step].hint};
- $('hf').onsubmit=e=>{e.preventDefault();if(step>=CLUES.length)return;if($('word').value.trim().toUpperCase()===CLUES[step].word.toUpperCase()){step++;mem.set('step',step);if(step===CLUES.length)finish(5);fl=1;chime(step*2);$('word').value='';nums();$('cl').textContent=step<CLUES.length?'That is the one. A new clue is on the wall.':'That is all four numbers. Read the wall, then find the box.';$('hf').hidden=$('hint').hidden=step>=CLUES.length;setTimeout(paint,250)}else{boom(.3);$('cl').textContent='That is not the word on the card. Keep looking.'}};
- return{sc,c:new T.Camera(),bl:[.3,.6,.85],paint,enter(){paint();nums();const d=step>=CLUES.length;$('hf').hidden=$('hint').hidden=d;$('cl').textContent=d?'You have all four numbers. Read the wall, then find the box.':step?'Welcome back. Your next clue is still on the wall.':'Move your torch across the wall. Something is written there.';if(d)finish(5)},up(t,dt){u.t.value=t;u.a.value=asp;fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.55;Y=.28+Math.sin(t*.9)*.2}idx+=(X-idx)*Math.min(1,dt*7);idy+=(Y-idy)*Math.min(1,dt*7);u.p.value.set(idx,idy)}}}
+ $('hf').onsubmit=e=>{e.preventDefault();if(step>=CLUES.length)return;if($('word').value.replace(/[^\p{L}\p{N}]/gu,'').toUpperCase()===CLUES[step].word.toUpperCase()){step++;mem.set('step',step);if(step===CLUES.length)finish(5);fl=1;chime(step*2);$('word').value='';$('word').blur();nums();$('cl').textContent=step<CLUES.length?'That is the one. A new clue is on the wall.':'That is all four numbers. Read the wall, then find the box.';$('hf').hidden=$('hint').hidden=step>=CLUES.length;setTimeout(paint,120)}else{$('word').select();boom(.3);$('cl').textContent='That is not the word on the card. Keep looking.'}};
+ return{sc,c:new T.Camera(),bl:[0,.6,.85],paint,enter(){paint();nums();const d=step>=CLUES.length;$('hf').hidden=$('hint').hidden=d;$('cl').textContent=d?'You have all four numbers. Read the wall, then find the box.':step?'Welcome back. Your next clue is still on the wall.':'Move your torch across the wall. Something is written there.';if(d)finish(5)},up(t,dt){u.t.value=t;u.a.value=asp;u.s.value=asp/ba;u.fk.value=.96+.025*Math.sin(t*11.)+.02*Math.sin(t*17.3);fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.45;Y=.28+Math.sin(t*.9)*.1}idx+=(X-idx)*Math.min(1,dt*15);idy+=(Y-idy)*Math.min(1,dt*15);u.p.value.set(idx,idy)}}}
 
 /* ---------- 7. The box ---------- */
 function gift(){const sc=new T.Scene(),c=cam(40),tu={value:0},dw={value:0};const pm=new T.PMREMGenerator(gl);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.32;
@@ -379,14 +389,14 @@ function gift(){const sc=new T.Scene(),c=cam(40),tu={value:0},dw={value:0};const
 /* ---------- director ---------- */
 const CH=[['Orbit','The opening'],['Midnight','Fireworks'],['Memory lane','Photos'],['Lanterns','More photos'],['Brother quiz',X.quiz.length+' questions'],['Treasure hunt',X.hunt.length+' cards'],['The box','The finale']];
 let nt,cur=-1,menu=false,tr=null,S=[];const sec=[...document.querySelectorAll('.sc')];
-function set(i){cur=i;if(i&&!HOST)mem.set('at',i);const s=S[i];rp.scene=s.sc;rp.camera=s.c;[bloom.strength,bloom.radius,bloom.threshold]=s.bl;s.enter();ui();size();clearTimeout(nt);if(i>0&&i<4)nt=setTimeout(()=>finish(i),HOST?0:[0,9000,7000,6000][i])}
+function set(i){cur=i;if(i&&!HOST)mem.set('at',i);const s=S[i];rp.scene=s.sc;rp.camera=s.c;[bloom.strength,bloom.radius,bloom.threshold]=s.bl;bloom.enabled=s.bl[0]>0;s.enter();ui();size();clearTimeout(nt);if(i>0&&i<4)nt=setTimeout(()=>finish(i),HOST?0:[0,9000,7000,6000][i])}
 const done=new Set();
 function finish(i){done.add(i);if(i<6&&reached<i+1){reached=i+1;mem.set('reached',reached)}ui()}
 const canNext=()=>HOST||reached>cur||done.has(cur);
 function ui(){sec.forEach((e,j)=>e.classList.toggle('on',j==cur&&!menu));$('next').textContent=cur<6?'Next: '+CH[cur+1][0]:'Watch it again';$('next').hidden=menu||cur<1||!canNext()||(cur==6&&!done.has(6));$('mb').hidden=!HOST&&reached<2&&!menu;$('addp').hidden=!HOST||(cur!=2&&cur!=3)||menu;[...$('ml').children].forEach((l,j)=>{const b=l.firstChild;b.setAttribute('aria-current',j==cur);b.disabled=j>reached;b.lastChild.textContent=j>reached?'Locked':CH[j][1]});if(cur!=3)S[3].tags.forEach(b=>b.style.visibility='hidden')}
 function go(i){if(tr||i==cur)return;if(calm){set(i);return}tr={i,t:0,d:0}}
 function toggle(v){menu=v;$('menu').classList.toggle('on',v);$('mb').textContent=v?'Close':'Chapters';$('mb').setAttribute('aria-expanded',v);ui()}
-function size(){const w=innerWidth,h=innerHeight;asp=w/h;gl.setPixelRatio(dpr);gl.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);S.forEach(s=>{if(s.c.isPerspectiveCamera){s.c.aspect=asp;s.c.updateProjectionMatrix()}})}
+function size(){const w=innerWidth,h=innerHeight;document.body.classList.toggle('typing',document.activeElement===$('word')&&h<560);asp=w/h;gl.setPixelRatio(dpr);gl.setSize(w,h,false);comp.setPixelRatio(dpr);comp.setSize(w,h);S.forEach(s=>{if(s.c.isPerspectiveCamera){s.c.aspect=asp;s.c.updateProjectionMatrix()}})}
 const yieldUI=m=>{$('lp').textContent=m;return new Promise(r=>setTimeout(r,20))};
 await Promise.race([Promise.all([document.fonts.load('800 80px Unbounded'),document.fonts.load('500 40px Unbounded')]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
 asp=innerWidth/innerHeight;
@@ -411,7 +421,7 @@ function step1(dt){tt+=dt;ptr.sx+=(ptr.x-ptr.sx)*.05;ptr.sy+=(ptr.y-ptr.sy)*.05;
  if(tr){tr.t+=dt/.7;if(tr.t>=1&&!tr.d){tr.d=1;set(tr.i)}const w=tr.t<1?tr.t**2:Math.max(0,1-(tr.t-1)*.8)**2;film.uniforms.w.value=w;if(tr.t>=2.25){film.uniforms.w.value=0;tr=null}}
  S[cur].up(tt,dt);film.uniforms.t.value=tt%10}
 function loop(n){const raw=(n-last)/1000;last=n;step1(Math.min(raw,.05)*(calm?.4:1));comp.render();
- slow=raw>.03&&raw<.5?slow+1:Math.max(0,slow-2);if(slow>50&&dpr>.8){dpr=Math.max(.8,dpr*.8);slow=0;size()}
+ slow=raw>.03&&raw<.5?slow+1:Math.max(0,slow-2);if(slow>24&&dpr>.8){dpr=Math.max(.8,dpr*.8);slow=0;size()}
  requestAnimationFrame(loop)}
 set(GIFT?6:0);$('load').classList.add('off');requestAnimationFrame(loop);
 /* #gift opens straight on the finale and turns the dials by itself */
