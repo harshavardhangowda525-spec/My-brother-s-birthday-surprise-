@@ -4,21 +4,21 @@ window.CONTENT = {
   name: 'Brother',
 
   memories: [
-    { photo: '', title: 'You and me', text: 'The best team I have ever been on.' },
-    { photo: '', title: 'Side by side', text: 'Every good day has you in it.' },
-    { photo: '', title: 'Big sky days', text: 'Everything is more fun with you around.' },
-    { photo: '', title: 'Rain or shine', text: 'I am always on your side.' },
-    { photo: '', title: 'Growing up', text: 'You got taller. You stayed the same good person.' },
-    { photo: '', title: 'Today', text: 'Your day. All of it.' }
+    { photo: 'm1.jpg', title: 'The birthday boy', text: 'Today is all about you.' },
+    { photo: 'm2.jpg', title: 'The tiger behind us', text: 'Nothing scares us when we are together.' },
+    { photo: 'm3.jpg', title: 'That smile', text: 'Keep it on all day. That is an order.' },
+    { photo: 'm4.jpg', title: 'You and me', text: 'The best team I have ever been on.' },
+    { photo: 'm5.jpg', title: 'Main character', text: 'Red shoes, big smile, your year.' },
+    { photo: 'm6.jpg', title: 'Us, together', text: 'The people who are always on your side.' }
   ],
 
   lanterns: [
-    { photo: '', caption: 'May this be your best year yet' },
-    { photo: '', caption: 'More wins, big and small' },
-    { photo: '', caption: 'More trips together' },
-    { photo: '', caption: 'More laughing until it hurts' },
-    { photo: '', caption: 'Good people around you' },
-    { photo: '', caption: 'You and me, always' }
+    { photo: 'l1.jpg', caption: 'May this be your best year yet' },
+    { photo: 'l2.jpg', caption: 'More wins, big and small' },
+    { photo: 'l3.jpg', caption: 'More trips together' },
+    { photo: 'l4.jpg', caption: 'More laughing until it hurts' },
+    { photo: 'l5.jpg', caption: 'Good people around you' },
+    { photo: 'l6.jpg', caption: 'You and me, always' }
   ],
 
   /* every answer is right. Each answer is [button, reply] */
