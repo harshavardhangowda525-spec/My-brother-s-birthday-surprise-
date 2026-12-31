@@ -88,7 +88,12 @@ input[type=text]{height:52px;flex:1 1 180px;padding:0 20px;border-radius:26px;bo
 import * as T from './vendor/three.min.js';
 const {EffectComposer,RenderPass,ShaderPass,UnrealBloomPass,OutputPass,RoomEnvironment,RoundedBoxGeometry}=T;
 const X=window.CONTENT, GIFT=location.hash==='#gift',HOST=GIFT||location.hash==='#host';
-const mem={get(k,d){try{return JSON.parse(localStorage.getItem('jan1-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('jan1-'+k,JSON.stringify(v))}catch{}}};
+/* Every opening starts from zero. Progress lives only in this tab and is wiped when the page is closed, left or refreshed.
+   A phone that shuts the page down in the background skips that wipe, so he keeps his place in the middle of the hunt. */
+const KEYS=['at','reached','step','name'],wipe=()=>{for(const k of KEYS)try{localStorage.removeItem('jan1-'+k);sessionStorage.removeItem('jan1-'+k)}catch{}};
+for(const k of KEYS)try{localStorage.removeItem('jan1-'+k)}catch{}
+addEventListener('pagehide',wipe);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});addEventListener('hashchange',()=>location.reload());
+const mem={get(k,d){try{return JSON.parse(sessionStorage.getItem('jan1-'+k))??d}catch{return d}},set(k,v){try{sessionStorage.setItem('jan1-'+k,JSON.stringify(v))}catch{}}};
 let reached=HOST?6:mem.get('reached',0);
 const $=i=>document.getElementById(i), R=Math.random, V=(x,y,z)=>new T.Vector3(x,y,z), C=h=>new T.Color(h);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -346,7 +351,7 @@ function hunt(){const k=document.createElement('canvas'),x=k.getContext('2d'),tx
  let hold=0;const say=()=>{const d=step>=CLUES.length;$('found').hidden=d;$('cl').textContent=d?'All '+CLUES.length+' numbers are yours. Now open the box.':`Card ${step+1} of ${CLUES.length}. Tap the button when you have it.`};
  /* the short pause stops a double tap from skipping a card */
  $('found').onclick=()=>{if(step>=CLUES.length||performance.now()<hold)return;hold=performance.now()+1500;step++;mem.set('step',step);fl=1;chime(step*2);nums();say();if(step===CLUES.length)finish(5);setTimeout(paint,120)};
- return{sc,c:new T.Camera(),bl:[0,.6,.85],paint,enter(){paint();nums();say();if(step>=CLUES.length)finish(5)},up(t,dt){u.t.value=t;u.a.value=asp;u.s.value=asp/ba;u.fk.value=.96+.025*Math.sin(t*11.)+.02*Math.sin(t*17.3);fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.45;Y=.28+Math.sin(t*.9)*.1}idx+=(X-idx)*Math.min(1,dt*15);idy+=(Y-idy)*Math.min(1,dt*15);u.p.value.set(idx,idy)}}}
+ return{sc,c:new T.Camera(),bl:[0,.6,.85],paint,enter(){if(step>=CLUES.length){step=0;mem.set('step',0)}paint();nums();say()},up(t,dt){u.t.value=t;u.a.value=asp;u.s.value=asp/ba;u.fk.value=.96+.025*Math.sin(t*11.)+.02*Math.sin(t*17.3);fl*=Math.exp(-dt*1.5);u.fl.value=fl;let X=ptr.x,Y=ptr.y;if(performance.now()-ptr.moved>3500){X=Math.sin(t*.55)*.45;Y=.28+Math.sin(t*.9)*.1}idx+=(X-idx)*Math.min(1,dt*15);idy+=(Y-idy)*Math.min(1,dt*15);u.p.value.set(idx,idy)}}}
 
 /* ---------- 7. The box ---------- */
 function gift(){const sc=new T.Scene(),c=cam(40),tu={value:0},dw={value:0};const pm=new T.PMREMGenerator(gl);sc.environment=pm.fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.32;
@@ -402,9 +407,9 @@ for(const [f,m] of [[earth,'Gathering sparks'],[midnight,'Loading fireworks'],[m
 await yieldUI('Framing your photos');await Promise.race([Promise.all([S[2].ready,S[3].ready]),new Promise(r=>setTimeout(r,12000))]);
 $('ml').innerHTML=CH.map(c=>`<li><button>${c[0]}<span></span></button></li>`).join('');
 [...$('ml').children].forEach((l,i)=>{const b=l.firstChild;b.onclick=()=>{toggle(false);go(i)}});
-$('mb').onclick=()=>toggle(!menu);$('next').onclick=()=>{if(cur==6&&!HOST)mem.set('at',1);go((cur+1)%7)};
+$('mb').onclick=()=>toggle(!menu);$('next').onclick=()=>{if(cur==6&&!HOST)return location.reload();go((cur+1)%7)};
 $('host').hidden=!HOST;$('name').value=mem.get('name','');$('nf').onsubmit=e=>{e.preventDefault();const v=$('name').value.trim();mem.set('name',v);NAME=(v||X.name).toUpperCase();toggle(false);cur==1?S[1].enter():go(1)};
-$('reset').onclick=()=>{for(const k of['at','reached','step','name'])try{localStorage.removeItem('jan1-'+k)}catch{}step=0;$('name').value='';NAME=X.name.toUpperCase();$('hs').textContent='Done. This device now starts from the beginning.'};
+$('reset').onclick=()=>{wipe();step=0;$('name').value='';NAME=X.name.toUpperCase();$('hs').textContent='Done. This device now starts from the beginning.'};
 addEventListener('hashchange',()=>location.reload());document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():on&&ac.resume();if(!document.hidden)last=performance.now()});
 $('files').onchange=e=>{S[cur].load?.(e.target.files);e.target.value=''};
 let dn=null;const cv=$('gl'),mv=e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=1-e.clientY/innerHeight*2;ptr.moved=performance.now()};
