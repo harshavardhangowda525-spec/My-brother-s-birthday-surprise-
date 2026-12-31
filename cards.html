@@ -12,11 +12,11 @@ article p{margin:0;font-size:13pt}article b{font:500 27pt/1.1 Unbounded,sans-ser
 article strong{font:800 92pt/1 Unbounded,sans-serif;margin-top:auto;color:#ffb48f}
 h1{font:500 22pt/1.15 Unbounded,sans-serif;margin:4mm 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:3mm 3mm 3mm 0;border-bottom:.3mm solid #c9c9d6;vertical-align:top}li{margin:2mm 0}
 </style></head><body><div id="c"></div>
-<main><h1>Your sheet. Keep it hidden.</h1><table><thead><tr><th>Card</th><th>Where to hide it</th><th>Riddle that leads there</th></tr></thead><tbody id="t"></tbody></table>
-<h1>Setting it up</h1><ol><li>Set the real padlock to <b id="k"></b> and lock the gift box.</li><li>Hide the box in its place, then the four cards.</li><li>Open the site once on his device in host mode and press “Reset for him”.</li><li>Turn the volume up, open the normal link and hand it over.</li></ol></main>
+<main><h1>Your sheet. Keep it hidden.</h1><table><thead><tr><th>Card</th><th>Where to hide it</th><th>What the screen tells him</th></tr></thead><tbody id="t"></tbody></table>
+<h1>Setting it up</h1><ol><li>Set the real padlock to <b id="k"></b> and lock the gift box.</li><li>Hide the four cards. Keep the locked box with you. He will ask you for it.</li><li>Open the site once on his device in host mode and press “Reset for him”.</li><li>Turn the volume up, open the normal link and hand it over.</li></ol></main>
 <script src="content.js"></script><script>
 {const H=CONTENT.hunt,el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
 H.forEach((h,i)=>{const a=document.createElement('article');let d='';for(let r=0;r<150;r++){const q=r*2.4,l=4+r*.42*(1+.06*Math.sin(r*7));d+=`<circle cx="${72+Math.cos(q)*l}" cy="${88+Math.sin(q)*l}" r="${.25+(r*37%10)/16}" fill="${['#ff8a5c','#5fa8ff','#fff'][r%3]}" opacity="${.35+(r*13%10)/18}"/>`}
-a.innerHTML=`<svg viewBox="0 0 90 130" preserveAspectRatio="none">${d}</svg>`;a.append(el('p','You found it. Your secret word is'),el('b',h.word),el('strong',h.number),el('p','Keep this number for the lock.'));c.append(a);
-const r=document.createElement('tr');r.append(el('td',h.word+', '+h.number),el('td',h.hide),el('td',h.riddle));t.append(r)});k.textContent=H.map(h=>h.number).join(' ')}
+a.innerHTML=`<svg viewBox="0 0 90 130" preserveAspectRatio="none">${d}</svg>`;a.append(el('p','Card '+(i+1)+' of '+H.length),el('b','You found me!'),el('strong',h.number),el('p','Now tap “I found it!” on the screen.'));c.append(a);
+const r=document.createElement('tr');r.append(el('td',(i+1)+', number '+h.number),el('td',h.hide),el('td',h.riddle));t.append(r)});k.textContent=H.map(h=>h.number).join(' ')}
 </script></body></html>
